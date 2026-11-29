@@ -8,7 +8,7 @@ import java.util.UUID
 object FlowId {
     const val HEADER_NAME = "X-Flow-ID"
     const val MDC_KEY = "flow_id"
-    private const val MAX_LENGTH = 128
+    const val MAX_LENGTH = 128
     private val ALLOWED_CHARS = Regex("[A-Za-z0-9_-]+")
 
     fun isValid(flowId: String): Boolean = flowId.length <= MAX_LENGTH && flowId.matches(ALLOWED_CHARS)

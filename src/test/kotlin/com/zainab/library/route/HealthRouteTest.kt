@@ -22,7 +22,15 @@ class HealthRouteTest {
         fun `should return 200 and status UP when service is running`() =
             testApplication {
                 environment {
-                    config = MapApplicationConfig("app.name" to "library-service-test")
+                    config =
+                        MapApplicationConfig(
+                            "app.name" to "library-service-test",
+                            "app.database.url" to "jdbc:postgresql://localhost:5432/library",
+                            "app.database.user" to "library",
+                            "app.database.password" to "library",
+                            "app.database.poolSize" to "10",
+                            "app.database.connectionTimeoutMs" to "5000",
+                        )
                 }
                 application { module() }
 
