@@ -1,13 +1,16 @@
 package com.zainab.library.route
 
-import com.zainab.library.module
+import com.zainab.library.configureApp
+import com.zainab.library.dto.HealthStatus
+import com.zainab.library.service.HealthCheck
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
-import io.ktor.server.config.MapApplicationConfig
 import io.ktor.server.testing.testApplication
+import io.mockk.coEvery
+import io.mockk.mockk
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -15,30 +18,34 @@ import kotlin.test.assertEquals
 
 @DisplayName("HealthRoute")
 class HealthRouteTest {
+    private val healthCheck = mockk<HealthCheck>()
+
     @Nested
     @DisplayName("when GET /health is called")
     inner class GetHealth {
         @Test
-        fun `should return 200 and status UP when service is running`() =
+        fun `should return 200 and status UP when database is up`() =
             testApplication {
-                environment {
-                    config =
-                        MapApplicationConfig(
-                            "app.name" to "library-service-test",
-                            "app.database.url" to "jdbc:postgresql://localhost:5432/library",
-                            "app.database.user" to "library",
-                            "app.database.password" to "library",
-                            "app.database.poolSize" to "10",
-                            "app.database.connectionTimeoutMs" to "5000",
-                        )
-                }
-                application { module() }
+                coEvery { healthCheck.check() } returns HealthStatus.UP
+                application { configureApp(healthCheck) }
 
                 val response = client.get("/health")
 
                 assertEquals(HttpStatusCode.OK, response.status)
                 assertEquals(ContentType.Application.Json, response.contentType()?.withoutParameters())
                 assertEquals("""{"status":"UP"}""", response.bodyAsText())
+            }
+
+        @Test
+        fun `should return 503 and status DOWN when database is down`() =
+            testApplication {
+                coEvery { healthCheck.check() } returns HealthStatus.DOWN
+                application { configureApp(healthCheck) }
+
+                val response = client.get("/health")
+
+                assertEquals(HttpStatusCode.ServiceUnavailable, response.status)
+                assertEquals("""{"status":"DOWN"}""", response.bodyAsText())
             }
     }
 }

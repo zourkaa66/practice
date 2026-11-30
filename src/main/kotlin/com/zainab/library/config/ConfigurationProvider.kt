@@ -7,7 +7,7 @@ object ConfigurationProvider {
     private const val DB_URL_KEY = "app.database.url"
     private const val DB_USER_KEY = "app.database.user"
     private const val DB_PASSWORD_KEY = "app.database.password"
-    private const val DB_POOL_KEY = "app.database.poolSize"
+    private const val DB_POOL_KEY = "app.database.maxPoolSize"
     private const val DB_TIMEOUT_KEY = "app.database.connectionTimeoutMs"
 
     fun load(config: ApplicationConfig): AppConfig =

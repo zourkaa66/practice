@@ -1,5 +1,3 @@
-import org.gradle.kotlin.dsl.implementation
-
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(ktorLibs.plugins.ktor)
@@ -20,17 +18,32 @@ kotlin {
 }
 
 dependencies {
+    // Ktor
     implementation(ktorLibs.server.core)
     implementation(ktorLibs.server.netty)
     implementation(ktorLibs.server.contentNegotiation)
-    implementation(ktorLibs.serialization.kotlinx.json)
-    implementation(libs.logback.classic)
-    implementation(libs.kotlin.logging)
     implementation(ktorLibs.server.callId)
     implementation(ktorLibs.server.callLogging)
+    implementation(ktorLibs.serialization.kotlinx.json)
 
+    // Logging
+    implementation(libs.logback.classic)
+    implementation(libs.logstash.encoder)
+    implementation(libs.kotlin.logging)
+
+    // Database
+    implementation(libs.postgresql)
+    implementation(libs.hikari)
+    implementation(libs.flyway.core)
+    implementation(libs.flyway.postgresql)
+    implementation(libs.exposed.core)
+    implementation(libs.exposed.jdbc)
+    implementation(libs.exposed.java.time)
+
+    // Tests
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)
+    testImplementation(libs.mockk)
 }
 
 tasks.test {
@@ -45,5 +58,5 @@ kotlinter {
 
 detekt {
     buildUponDefaultConfig = true
-    config.setFrom(file("detekt.yml"))
+    config.setFrom(file("config/detekt/detekt.yml"))
 }
